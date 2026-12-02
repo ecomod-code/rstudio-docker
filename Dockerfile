@@ -27,7 +27,6 @@ RUN apt-get update && \
 RUN install2.r --error \
      bench \
      betapart \
-     rjags \
      clustermq \
      devtools \
      furrr \
@@ -54,7 +53,12 @@ RUN install2.r --error \
      vegan \
      withr
 
-# ----- GitHub installs -----  
+# rjags 5.x needs JAGS 5; Ubuntu ships JAGS 4.3.2. 4-18 is the last
+# release for JAGS 4 - bump together with JAGS.
+RUN Rscript -e 'remotes::install_version("rjags", version = "4-18", upgrade = "never"); \
+                stopifnot(packageVersion("rjags") == "4.18")'
+
+# ----- GitHub installs -----
 RUN Rscript -e 'remotes::install_github("EFForTS-B10/Refforts@dev2.0", upgrade = "never")' && \
     Rscript -e 'remotes::install_github("ropensci/NLMR", upgrade = "never")' && \
     Rscript -e 'remotes::install_github("ropensci/landscapetools", upgrade = "never")'
